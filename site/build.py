@@ -1,10 +1,10 @@
-"""Assemble the published site in _site/: the book exactly as upstream builds it, plus our two tweaks.
+"""Assemble the published site in _site/ from book/ (the book exactly as upstream builds it), plus our tweaks.
 
 1. Leave out the PayPal Donate button.
 2. Inline site/theme.css (a calm, modern reading layout) after the book's own styles.
 3. Add a slim top bar: the title, links to the Quick Start Guide and the Full Table of Contents.
 
-All happen here, at deploy time, so index.html and header.html stay identical to upstream and syncing
+All happen here, at deploy time, so book/index.html and book/header.html stay identical to upstream and syncing
 with meditationstuff/protocol_1 never conflicts. Run locally with: python3 site/build.py
 """
 import pathlib
@@ -15,7 +15,7 @@ root = pathlib.Path(__file__).resolve().parent.parent
 out = root / "_site"
 if out.exists():
     shutil.rmtree(out)
-shutil.copytree(root, out, ignore=shutil.ignore_patterns(".git", ".github", "_site", "site"))
+shutil.copytree(root / "book", out, ignore=shutil.ignore_patterns(".gitignore"))
 
 page = out / "index.html"
 html = page.read_text(encoding="utf-8")

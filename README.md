@@ -12,11 +12,11 @@ All the writing is the author's. The original lives at:
 - Source: https://github.com/meditationstuff/protocol_1
 - Author's blog: https://meditationstuff.wordpress.com
 
-If the book helps you, support the author through the Donate button at the top of the page. Corrections and suggestions belong upstream, not here.
+If the book helps you, support the author through the original site, https://meditationbook.page. Corrections and suggestions belong upstream, not here.
 
 ## About this mirror
 
-This repo is a standalone copy kept in sync with the upstream source and published with GitHub Pages straight from `master`. Nothing is built here: upstream commits the generated `index.html` (the Markdown chapters run through pandoc by `m.sh`), and Pages serves it as-is.
+This repo is a standalone copy kept in sync with the upstream source and published with GitHub Pages on every push to `master`. Nothing is built here: upstream commits the generated `index.html` (the Markdown chapters run through pandoc by `m.sh`). The deploy workflow serves it as-is, except that it leaves out the Donate button.
 
 To pull in the author's latest changes:
 

@@ -1,9 +1,10 @@
 """Assemble the published site in _site/: the book exactly as upstream builds it, plus our two tweaks.
 
 1. Leave out the PayPal Donate button.
-2. Inline site/theme.css (a modern reading layout) after the book's own styles.
+2. Inline site/theme.css (a calm, modern reading layout) after the book's own styles.
+3. Add a slim top bar: the title, links to the Quick Start Guide and the Full Table of Contents.
 
-Both happen here, at deploy time, so index.html and header.html stay identical to upstream and syncing
+All happen here, at deploy time, so index.html and header.html stay identical to upstream and syncing
 with meditationstuff/protocol_1 never conflicts. Run locally with: python3 site/build.py
 """
 import pathlib
@@ -30,5 +31,16 @@ if head_end < 0:
     raise SystemExit("no </head> in index.html: cannot inject the theme")
 html = html[:head_end] + f'<style id="mirror-theme">\n{theme}\n</style>\n' + html[head_end:]
 print("injected theme.css")
+
+BAR = """<header id="mirror-bar">
+  <a class="title" href="#working-title">Meditation <span>from Cold Start to Complete Mastery</span></a>
+  <nav><a href="#quick-start-guide">Quick start</a><a href="#full-table-of-contents">Contents</a></nav>
+</header>
+"""
+body = re.search(r"<body[^>]*>", html)
+if not body:
+    raise SystemExit("no <body> in index.html: cannot add the top bar")
+html = html[: body.end()] + "\n" + BAR + html[body.end() :]
+print("added top bar")
 
 page.write_text(html, encoding="utf-8")

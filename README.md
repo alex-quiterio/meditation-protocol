@@ -16,7 +16,7 @@ If the book helps you, support the author through the original site, https://med
 
 ## About this mirror
 
-This repo is a standalone copy kept in sync with the upstream source and published with GitHub Pages on every push to `master`. Nothing is built here: upstream commits the generated `index.html` (the Markdown chapters run through pandoc by `m.sh`). The deploy workflow serves it as-is, except that it leaves out the Donate button.
+This repo is a standalone copy kept in sync with the upstream source and published with GitHub Pages on every push to `master`. Nothing is built here: upstream commits the generated `index.html` (the Markdown chapters run through pandoc by `m.sh`). The deploy workflow (`site/build.py`) serves it with two changes: it leaves out the Donate button and adds our own modern reading theme (`site/theme.css`).
 
 To pull in the author's latest changes:
 

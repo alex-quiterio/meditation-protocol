@@ -19,11 +19,11 @@ git merge upstream/master             # brings in the author's commits on top of
 git push origin master                 # GitHub Pages redeploys on push
 ```
 
-This repo carries only three things of its own on top of upstream: `README.md` (ours replaces the author's one-line README), this `CLAUDE.md`, and `.github/workflows/pages.yml`. Everything else must stay identical to upstream. If the merge conflicts, it will be on `README.md`: keep ours (`git checkout --ours README.md && git add README.md`) and finish the merge. Never edit the book's content here; changes belong upstream.
+This repo carries only a few things of its own on top of upstream: `README.md` (ours replaces the author's one-line README), this `CLAUDE.md`, `.github/workflows/pages.yml`, and `site/` (the deploy-time build script and theme). Everything else must stay identical to upstream. If the merge conflicts, it will be on `README.md`: keep ours (`git checkout --ours README.md && git add README.md`) and finish the merge. Never edit the book's content here; changes belong upstream.
 
 ## Building
 
-Nothing to build for a sync: upstream commits the generated `index.html` (pandoc of the `*.md` chapters, glued to `header.html` by `m.sh`). The Pages workflow publishes that file as-is, except that it strips the PayPal Donate button (`<div class="paypal-button">…</div>`). That happens at deploy time, so `index.html` and `header.html` stay identical to upstream and never conflict. If upstream changes the button's markup, the workflow fails loudly; update its regex. Only run `./m.sh` (needs a local `./pandoc`) when editing the Markdown here, and commit the regenerated `index.html` with it.
+Nothing to build for a sync: upstream commits the generated `index.html` (pandoc of the `*.md` chapters, glued to `header.html` by `m.sh`). The Pages workflow runs `site/build.py`, which publishes that file with two deploy-time changes: it strips the PayPal Donate button (`<div class="paypal-button">…</div>`) and inlines `site/theme.css`, our modern reading theme, after the book's own styles. Because this happens at deploy time, `index.html` and `header.html` stay identical to upstream and never conflict. To restyle the site, edit `site/theme.css` only. Preview locally with `python3 site/build.py` and open `_site/index.html`. If upstream changes the button's markup, the build fails loudly; update the regex in `site/build.py`. Only run `./m.sh` (needs a local `./pandoc`) when editing the Markdown here, and commit the regenerated `index.html` with it.
 
 ## Heads-up
 

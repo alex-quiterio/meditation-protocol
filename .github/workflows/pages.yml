@@ -1,6 +1,6 @@
 name: Deploy to GitHub Pages
-# Publishes the book as upstream builds it, minus the Donate button. The button is stripped here, at deploy
-# time, so the book's files stay byte-identical to upstream and syncing never conflicts on index.html.
+# Publishes the book as upstream builds it, minus the Donate button and with our own modern theme (site/).
+# Both are applied here, at deploy time, so the book's files stay identical to upstream and syncing never conflicts.
 on:
   push:
     branches: [master]
@@ -20,23 +20,11 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - name: Assemble site without the Donate button
-        run: |
-          mkdir _site
-          rsync -a --exclude .git --exclude .github --exclude _site ./ _site/
-          python3 - <<'PY'
-          import re, pathlib
-          page = pathlib.Path("_site/index.html")
-          html = page.read_text(encoding="utf-8")
-          html, n = re.subn(r'<div class="paypal-button">.*?</form>\s*</div>', "", html, flags=re.S)
-          print(f"removed {n} donate button(s)")
-          if n == 0 and "paypal.com/donate" in html:
-              raise SystemExit("donate markup changed upstream: update the pattern in .github/workflows/pages.yml")
-          page.write_text(html, encoding="utf-8")
-          PY
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - name: Assemble the site (no Donate button, modern theme)
+        run: python3 site/build.py
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

@@ -11,7 +11,7 @@ The mirror is served at https://alex-quiterio.github.io/meditation-protocol/, de
 ## Layout
 
 - `book/` is **upstream's content, never edited here**, just tidied into folders: `book/chapters/` (all the Markdown), `book/scripts/` (upstream's `m.sh`, `d.sh`, `number_toc.rb`), `book/misc/`, and at `book/`'s top only `index.html` (the generated book), `header.html` and upstream's one-line `README.md` (kept so its edits merge cleanly).
-- Everything else is ours: `README.md`, this `CLAUDE.md`, `site/` (`build.py`, `theme.css`, `sync.py`), and `.github/workflows/pages.yml`.
+- Everything else is ours: `README.md`, this `CLAUDE.md`, `site/` (`build.py`, `theme.css`, `sidebar.js`, `sync.py`), and `.github/workflows/pages.yml`.
 
 Never edit file contents in `book/`: the book belongs upstream, and keeping the contents identical is what keeps syncing conflict-free. The scripts in `book/scripts/` are upstream's, kept for reference. They assume upstream's flat layout, so they won't run from here, and they don't need to, since upstream commits `index.html` prebuilt.
 
@@ -32,7 +32,8 @@ Nothing to build for a sync: upstream commits the generated `book/index.html` (p
 
 1. strips the PayPal Donate button (`<div class="paypal-button">…</div>`); the build fails loudly if upstream changes that markup, so update the regex;
 2. inlines `site/theme.css` after the book's own styles;
-3. adds the top bar (`#mirror-bar`: title, Quick start, Contents). The book's own dark/light button is docked into it by the theme.
+3. adds the top bar (`#mirror-bar`: contents toggle, title, Quick start; the book's own dark/light button is docked into it by the theme) and the sidebar `#mirror-toc`, a copy of the book's Full Table of Contents (the first `<ul>` after `#full-table-of-contents`, with its `id`s stripped so they aren't duplicated). `site/sidebar.js` (inlined at the end of the body) makes its branches fold, highlights and unfolds the section being read, and turns it into a drawer below 1100px;
+4. gives links whose text is the raw URL (about 800 of them) a short label: "Wikipedia: Title", "@user on x.com", "doi:…", or "host › last path words", with class `ext`. The full URL stays in `href` and `title`.
 
 To restyle, edit `site/theme.css` only. Preview with `python3 site/build.py`, then open `_site/index.html`. The theme's rules: a single accent colour used only for hover/focus and the reading-progress line; links in text colour with a soft underline; section numbers (the `<span id>` at the start of each `h1`) shown as small "§" labels. Every section of the book is an `h1` (about 1,350 of them), so `h1` is styled as a section heading, not a page title.
 

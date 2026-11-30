@@ -15,7 +15,7 @@ root = pathlib.Path(__file__).resolve().parent.parent
 out = root / "_site"
 if out.exists():
     shutil.rmtree(out)
-shutil.copytree(root / "book", out, ignore=shutil.ignore_patterns(".gitignore"))
+shutil.copytree(root / "book", out, ignore=shutil.ignore_patterns(".gitignore", "scripts", "README.md"))
 
 page = out / "index.html"
 html = page.read_text(encoding="utf-8")

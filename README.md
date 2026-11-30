@@ -17,9 +17,16 @@ If the book helps you, support the author through the original site, https://med
 ## Layout
 
 ```
-book/                        the book, exactly as upstream has it (chapters, scripts, generated index.html)
-site/build.py                assembles the published page from book/index.html
-site/theme.css               our reading theme
+book/                        the book, as upstream has it
+  chapters/                  the Markdown chapters
+  scripts/                   upstream's own build/deploy scripts (kept for reference, not used here)
+  misc/
+  index.html                 the generated book (upstream commits it prebuilt)
+  header.html, README.md     upstream's page header and README
+site/
+  build.py                   assembles the published page from book/index.html
+  theme.css                  our reading theme
+  sync.py                    pulls the author's latest version into book/
 .github/workflows/pages.yml  builds and deploys to GitHub Pages on every push to master
 ```
 
@@ -28,10 +35,8 @@ The published page is upstream's `book/index.html` with three changes made at de
 ## Syncing with the author's latest version
 
 ```sh
-git remote add upstream https://github.com/meditationstuff/protocol_1.git   # once
-git fetch upstream
-git merge -X subtree=book upstream/master   # lands upstream's changes inside book/
-git push                                    # redeploys the site
+python3 site/sync.py   # merges upstream into book/ and files any new chapters/scripts into place
+git push               # redeploys the site
 ```
 
 See [CLAUDE.md](CLAUDE.md) for details.

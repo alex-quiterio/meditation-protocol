@@ -10,27 +10,25 @@ The mirror is served at https://alex-quiterio.github.io/meditation-protocol/, de
 
 ## Layout
 
-- `book/` is **upstream's repo, untouched**: the Markdown chapters, `header.html`, `m.sh`/`d.sh`, `misc/`, the generated `index.html`, and even upstream's one-line `README.md`, kept here so its edits merge cleanly.
-- Everything else is ours: `README.md`, this `CLAUDE.md`, `site/` (build script and theme), and `.github/workflows/pages.yml`.
+- `book/` is **upstream's content, never edited here**, just tidied into folders: `book/chapters/` (all the Markdown), `book/scripts/` (upstream's `m.sh`, `d.sh`, `number_toc.rb`), `book/misc/`, and at `book/`'s top only `index.html` (the generated book), `header.html` and upstream's one-line `README.md` (kept so its edits merge cleanly).
+- Everything else is ours: `README.md`, this `CLAUDE.md`, `site/` (`build.py`, `theme.css`, `sync.py`), and `.github/workflows/pages.yml`.
 
-Never edit anything in `book/`. The book's content belongs upstream, and keeping `book/` identical to upstream is what keeps syncing conflict-free.
+Never edit file contents in `book/`: the book belongs upstream, and keeping the contents identical is what keeps syncing conflict-free. The scripts in `book/scripts/` are upstream's, kept for reference. They assume upstream's flat layout, so they won't run from here, and they don't need to, since upstream commits `index.html` prebuilt.
 
 ## Syncing with upstream
 
-Because this is not a fork, GitHub will not offer "Sync fork". To pull in the author's latest changes, pull from the upstream repo explicitly, with the subtree strategy so everything lands in `book/`:
+Because this is not a fork, GitHub will not offer "Sync fork". To pull in the author's latest changes from https://github.com/meditationstuff/protocol_1:
 
 ```sh
-git remote add upstream https://github.com/meditationstuff/protocol_1.git   # once
-git fetch upstream
-git merge -X subtree=book upstream/master   # edits, new files and the regenerated index.html all go into book/
-git push origin master                      # GitHub Pages redeploys on push
+python3 site/sync.py   # needs a clean working tree
+git push origin master # GitHub Pages redeploys on push
 ```
 
-Do not run a plain `git merge upstream/master`: brand-new upstream files would land at the repo root instead of in `book/`. Because `book/` is never edited here, the merge should never conflict. If it does, something in `book/` was changed locally. Take upstream's version (`git checkout --theirs book/<file>`).
+`sync.py` fetches upstream (adding the `upstream` remote if missing), merges with `git merge -X subtree=book upstream/master` so every change lands inside `book/`, and Git follows our renames, so edits reach the files in `book/chapters/` and `book/scripts/`. Brand-new upstream files arrive at `book/`'s top level, so `sync.py` files them (`.md` into `chapters/`, `.sh`/`.rb` into `scripts/`) in a follow-up commit. Never run a plain `git merge upstream/master`: it would spill upstream's files into the repo root. If the merge ever conflicts, something in `book/` was edited locally. Take upstream's side (`git checkout --theirs book/<file>`).
 
 ## Building and styling
 
-Nothing to build for a sync: upstream commits the generated `book/index.html` (pandoc of the chapters, glued to `header.html` by `m.sh`). The Pages workflow runs `site/build.py`, which copies `book/` into `_site/` and changes only the published `index.html`:
+Nothing to build for a sync: upstream commits the generated `book/index.html` (pandoc of the chapters, glued to `header.html` by `m.sh`). The Pages workflow runs `site/build.py`, which copies `book/` into `_site/` (minus `scripts/` and upstream's README) and changes only the published `index.html`:
 
 1. strips the PayPal Donate button (`<div class="paypal-button">…</div>`); the build fails loudly if upstream changes that markup, so update the regex;
 2. inlines `site/theme.css` after the book's own styles;
